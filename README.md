@@ -111,17 +111,17 @@ pnpm --filter @request-cinema/web dev
 If you want to send live telemetry directly from your own backend applications:
 
 ```bash
-# Starts both the backend receiver (port 3001) and web UI (port 5173)
+# Starts both the backend receiver (port 3000) and web UI (port 5173)
 pnpm dev
 ```
 
 - **Web Visualizer**: `http://localhost:5173`
-- **OTLP Ingestion Endpoint**: `http://localhost:3001/v1/traces`
+- **OTLP Ingestion Endpoint**: `http://localhost:3000/v1/traces`
 - **Documentation**: `http://localhost:4321`
 
 #### Test sending a trace with curl:
 ```bash
-curl -X POST http://localhost:3001/v1/traces \
+curl -X POST http://localhost:3000/v1/traces \
   -H "Content-Type: application/json" \
   -d @examples/trace-fixtures/node-express-otlp.json
 ```
@@ -136,7 +136,7 @@ If you prefer Docker:
 ```bash
 docker compose up --build
 ```
-Open **`http://localhost:3000`** to see everything running with demo microservices generating real background traffic.
+The API server listens on **`http://localhost:3000`** (ingest, REST and SSE; it serves no UI). Run the web visualizer with `pnpm --filter @request-cinema/web dev` on `http://localhost:5173`.
 
 ---
 
@@ -207,7 +207,7 @@ graph TD
     classDef server fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#fff;
 
     A["@request-cinema/trace-model"]:::core --> B["@request-cinema/otlp"]:::core
-    B --> C["@request-cinema/cinema-engine"]:::core
+    A --> C["@request-cinema/cinema-engine"]:::core
     C --> D["@request-cinema/cinema-renderer-pixi"]:::ui
     D --> E["@request-cinema/cinema-react"]:::ui
     E --> F["apps/web (React 19 + Vite SPA)"]:::ui
@@ -252,10 +252,10 @@ pnpm verify
 ```
 
 This automatically runs:
-- **Biome Check**: Lints and formats 129 source files.
+- **Biome Check**: Lints and formats every source file (Biome).
 - **Dependency Boundary Cruiser**: Asserts zero circular dependencies across packages.
 - **TypeScript**: Full monorepo typecheck via `tsc --build`.
-- **Vitest Unit Tests**: All 42 tests passing across 9 test suites.
+- **Vitest Unit Tests**: Runs every package test suite, including a web-to-server integration test that starts the real server.
 - **Fast-Check Property Fuzzing**: Validates that randomized malformed traces never crash the engine.
 - **Build**: Compiles all packages and bundles the web application.
 

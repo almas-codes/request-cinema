@@ -8,9 +8,9 @@ Tracking living progress through the build phases defined in `docs/MASTER_SPEC.m
 - [x] Task 1: Scaffold monorepo (pnpm workspaces, Turborepo, shared config package, Biome, dependency-cruiser, Vitest workspace)
 - [x] Task 2: Strict tsconfig presets (`base`, `node`, `react`, `library`) with project references
 - [x] Task 3: Devcontainer, `.editorconfig`, `.nvmrc`, `.gitignore`, issue and PR templates, CODEOWNERS, LICENSE (MIT)
-- [x] Task 4: GitHub Actions workflows (CI, mutation, soak, security, preview, release)
+- [x] Task 4: GitHub Actions workflows (`ci.yml`, `security.yml`, `release.yml`; mutation, soak and preview workflows are not built yet)
 - [x] Task 5: Changesets configured, Renovate configured
-- [x] Task 6: Husky + lint-staged + commitlint (Conventional Commits)
+- [ ] Task 6: commitlint (Conventional Commits) configured; Husky and lint-staged git hooks are not wired up (lint-staged is installed, but no hook runs it)
 - [x] Phase 0 Acceptance Criteria: clean install, build, test, boundary lint enforcement verified
 
 ## Phase 1: Trace Model, Fixtures, Test Kit

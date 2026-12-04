@@ -2,13 +2,13 @@
 
 Request Cinema animates OpenTelemetry traces as trains moving across an auto-generated metro map of the services, datastores and queues a request touched. It replaces waterfall and Gantt views with a player you can play, pause, scrub and slow down, and it links spans to source code and git history. It runs browser-only (drop in an OTLP JSON file) or with a Hono server that ingests OTLP, stores traces and streams them live over SSE.
 
-Read [`ARCHITECTURE.md`](ARCHITECTURE.md) for the package layout and invariants, and `docs/adr/` for the reasons behind them. `docs/MASTER_SPEC.md` is the original build spec. It describes the intended design, and some of it is not built yet (no elkjs or Web Worker layout, and no OTLP protobuf decoding even though `protobufjs` is installed). The code is the source of truth.
+Read [`ARCHITECTURE.md`](ARCHITECTURE.md) for the package layout and invariants, and `docs/adr/` for the reasons behind them. `docs/MASTER_SPEC.md` is the original build spec. It describes the intended design, and some of it is not built yet (no elkjs or Web Worker layout, and no OTLP protobuf decoding). The code is the source of truth.
 
 ## Stack
 - Node 22.14 (`.nvmrc`; `node:sqlite` needs ≥ 22.13), pnpm 9.15 workspaces, Turborepo 2, TypeScript 5.7 strict, ESM only.
 - Zod 3, Vitest 3 + fast-check, Biome 1.9, dependency-cruiser 16, Changesets, commitlint (Conventional Commits).
 - Web: React 19, Vite 6, Tailwind 3, PixiJS 8, lucide-react. Server: Hono 4 on `@hono/node-server`, `node:sqlite`.
-- Other packages: ts-morph and simple-git (source-resolver), rbush (engine picking), protobufjs (otlp, declared but unused), OpenTelemetry SDK 0.57 / 1.30 (sdk-node). Docs site: Astro 5 + Starlight.
+- Other packages: ts-morph and simple-git (source-resolver), rbush (engine picking), OpenTelemetry SDK 0.57 / 1.30 (sdk-node). Docs site: Astro 5 + Starlight.
 
 ## Repo map
 | Path | Responsibility |
@@ -38,6 +38,7 @@ Dependency direction: everything depends on `trace-model`, and `trace-model` dep
 - `pnpm typecheck`: `tsc --build` over the root project references.
 - `pnpm test`: runs every package through the Vitest workspace. `pnpm test:coverage` adds the coverage thresholds that CI uses (lines 80 / branches 70 / functions 75 / statements 80). Known issue: `otlp/src/property.test.ts` can exceed Vitest's default 5 s timeout when the whole suite runs on a loaded machine. On its own it takes about 2 s.
 - `pnpm vitest run packages/otlp`: run one package's tests. `pnpm --filter @request-cinema/<name> test` also works.
+- `pnpm --filter @request-cinema/web test`: web tests, including `src/features/server/server-flow.integration.test.ts`, which starts apps/server with tsx on a free port and drives the web request layer against it.
 - `pnpm build`: `turbo run build` (`tsc --build` per package, `vite build` for web, `astro build` for docs).
 - `pnpm --filter @request-cinema/web dev` serves the browser-only player on :5173. `pnpm --filter @request-cinema/server dev` runs the server with `tsx watch` (unverified). `pnpm dev` runs every app (unverified).
 - `docker compose up --build` (unverified). No benchmark script exists.
@@ -47,7 +48,7 @@ Dependency direction: everything depends on `trace-model`, and `trace-model` dep
 - **Read**: `/api/traces` and `/api/traces/:id` serialize `bigint` values as strings. `/api/graph` runs `buildSceneGraph` → `layoutMetroGraph`. `/api/stats/:opKey`, `/api/source` and `/api/history` (git) are also available.
 - **Render** (`packages/cinema-react/src/RequestCinema.tsx`): build and lay out the graph from the trace, then on each clock tick call `timeline(trace, layout, clock.now())` → `SceneState` → `PixiRenderer.draw`. Time comes from the `Clock` interface (`ManualClock`, `ScrubClock`).
 - **Server wiring** (`apps/server/src/main.ts`): `loadConfig()` (Zod env: `PORT`, `STORAGE_TYPE`, `SQLITE_PATH`, `SOURCE_ROOT`, `CORS_ORIGIN`, ...) picks the store, builds the pipeline, calls `createRouter(config, store, pipeline)`, and drains on SIGINT/SIGTERM.
-- **Web app**: browser-only. Data comes from `test-kit` fixtures or from `ImportModal` (`decodeOtlpJson` + `normalizeTrace`). It does not call the server yet, and Zustand and TanStack Query are installed but unused.
+- **Web app**: browser-only. Data comes from `test-kit` fixtures or from `ImportModal` (`decodeOtlpJson` + `normalizeTrace`). It calls the server over HTTP (`features/server`, TanStack Query for fetching, Zustand for the source toggle and selection).
 
 ## Conventions
 - Named exports only (except route files). Each package exposes `src/index.ts` as barrel re-exports and is consumed through `exports` → `dist/`. Relative imports carry the `.js` suffix.

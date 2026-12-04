@@ -5,7 +5,7 @@ import {
   queueConsumerFixture,
   retryStormFixture,
   shopCheckoutFixture,
-} from './fixtures.js';
+} from './fixtures/index.js';
 import { generateTrace } from './generator.js';
 import { SeededRng } from './rng.js';
 

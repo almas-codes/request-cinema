@@ -2,7 +2,8 @@ import { CodeSpanProcessor } from './span-processor.js';
 
 export interface CinemaConfig {
   serviceName: string;
-  endpoint?: string | undefined; // default: http://localhost:4318/v1/traces
+  /** Not used yet. Point your OTLP exporter at http://localhost:3000/v1/traces. */
+  endpoint?: string | undefined;
   sampleCodeAttributes?: boolean | undefined;
 }
 

@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 export const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
-  OTLP_PORT: z.coerce.number().default(4318),
   STORAGE_TYPE: z.enum(['sqlite', 'memory']).default('sqlite'),
   SQLITE_PATH: z.string().default(':memory:'),
   SOURCE_ROOT: z.string().default('.'),

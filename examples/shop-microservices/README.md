@@ -8,7 +8,7 @@ This example demonstrates how **Request Cinema** automatically discovers and ani
 docker compose up -d
 ```
 
-Open `http://localhost:3000` to watch requests animate as trains travelling across:
+Start the web UI (`pnpm --filter @request-cinema/web dev`) and open `http://localhost:5173` to watch requests animate as trains travelling across:
 1. `api-gateway` (Node.js)
 2. `order-service` (Node.js)
 3. `payment-api` (.NET Minimal API)
@@ -19,7 +19,7 @@ Open `http://localhost:3000` to watch requests animate as trains travelling acro
 You can manually send an OTLP trace via curl:
 
 ```bash
-curl -X POST http://localhost:4318/v1/traces \
+curl -X POST http://localhost:3000/v1/traces \
   -H "Content-Type: application/json" \
   -d @../trace-fixtures/node-express-otlp.json
 ```

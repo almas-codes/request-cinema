@@ -10,11 +10,11 @@ The easiest way to start Request Cinema is with Docker:
 ```bash
 docker compose up -d
 ```
-This runs the web interface on `http://localhost:3000` and the OTLP/HTTP ingest server on `http://localhost:4318`.
+This starts the server on `http://localhost:3000` (OTLP/HTTP ingest, REST API and SSE). The web UI is a separate Vite app: run `pnpm --filter @request-cinema/web dev` and open `http://localhost:5173`.
 
 ### 2. Configure Your Applications
 Point your OpenTelemetry exporters to the Request Cinema ingest endpoint:
-- **Endpoint**: `http://localhost:4318/v1/traces`
+- **Endpoint**: `http://localhost:3000/v1/traces`
 - **Protocol**: `http/protobuf` or `http/json`
 
 ### 3. In-Browser Demo

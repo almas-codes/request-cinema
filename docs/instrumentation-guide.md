@@ -17,7 +17,7 @@ import { initCinema } from '@request-cinema/sdk-node';
 
 initCinema({
   serviceName: 'my-service',
-  endpoint: 'http://localhost:4318/v1/traces',
+  endpoint: 'http://localhost:3000/v1/traces',
   sampleCodeAttributes: true, // adds code.file.path and code.line.number
 });
 ```
@@ -32,7 +32,7 @@ builder.Services.AddOpenTelemetry()
         .AddSource("MyCompany.OrderService")
         .AddAspNetCoreInstrumentation()
         .AddHttpClientInstrumentation()
-        .AddOtlpExporter(opt => opt.Endpoint = new Uri("http://localhost:4318/v1/traces")));
+        .AddOtlpExporter(opt => opt.Endpoint = new Uri("http://localhost:3000/v1/traces")));
 ```
 
 ---
@@ -45,7 +45,7 @@ opentelemetry-bootstrap -a install
 ```
 
 ```bash
-export OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4318"
+export OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:3000"
 opentelemetry-instrument python main.py
 ```
 
@@ -55,7 +55,7 @@ opentelemetry-instrument python main.py
 
 ```go
 exporter, err := otlptracehttp.New(ctx,
-    otlptracehttp.WithEndpoint("localhost:4318"),
+    otlptracehttp.WithEndpoint("localhost:3000"),
     otlptracehttp.WithInsecure(),
 )
 ```

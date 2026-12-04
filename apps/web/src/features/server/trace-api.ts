@@ -27,10 +27,33 @@ export interface IngestAck {
   ingested: number;
 }
 
+export interface GitCommit {
+  hash: string;
+  author: string;
+  message: string;
+  date: string;
+  relativeTime: string;
+}
+
+export interface GitBlame {
+  line: number;
+  commitHash: string;
+  author: string;
+  date: string;
+  content: string;
+}
+
+export interface FileHistory {
+  file: string;
+  log: GitCommit[];
+  blame: GitBlame | null;
+}
+
 export interface TraceApi {
   listTraces(limit?: number): Promise<TraceListPage>;
   getTrace(traceId: string): Promise<Trace>;
   ingestOtlp(rawJson: string): Promise<IngestAck>;
+  getHistory(file: string, line?: number): Promise<FileHistory>;
 }
 
 type JsonObject = Record<string, unknown>;
@@ -122,6 +145,18 @@ export function createTraceApi(baseUrl: string, fetchFn: typeof fetch = fetch): 
         'ingest response',
       );
       return { status: String(body.status), ingested: Number(body.ingested) };
+    },
+
+    async getHistory(file, line) {
+      const params = new URLSearchParams({ file });
+      if (line !== undefined) params.set('line', String(line));
+      const body = asObject(await request(`/api/history?${params}`), 'history response');
+      if (!Array.isArray(body.log)) throw new Error('Expected history.log to be an array');
+      return {
+        file: String(body.file),
+        log: body.log as GitCommit[],
+        blame: (body.blame ?? null) as GitBlame | null,
+      };
     },
   };
 }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { DecoderLimits, RawSpan } from './types.js';
+import type { DecoderLimits, RawKeyValue, RawSpan } from './types.js';
 
 function getByteLength(text: string): number {
   if (typeof Buffer !== 'undefined' && typeof Buffer.byteLength === 'function') {
@@ -113,6 +113,7 @@ export function decodeOtlpJson(
                 endTimeUnixNano: sp.endTimeUnixNano,
                 serviceName,
                 status: sp.status,
+                attributes: sp.attributes as RawKeyValue[] | undefined,
               });
             }
           }

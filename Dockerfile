@@ -25,7 +25,7 @@ COPY --from=builder --chown=cinema:nodejs /app/apps/web/dist ./apps/web/dist
 COPY --from=builder --chown=cinema:nodejs /app/node_modules ./node_modules
 
 USER cinema
-EXPOSE 3000 4318
+EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:3000/healthz || exit 1

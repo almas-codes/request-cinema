@@ -31,12 +31,12 @@ To stream live traces into Request Cinema from your OpenTelemetry Collector or m
    ```bash
    pnpm dev
    ```
-2. The Hono backend will start on port `4318` listening for OTLP HTTP JSON (`/v1/traces`), and expose the API and SSE stream on port `3001`.
+2. The Hono server starts on port `3000`: OTLP HTTP JSON ingest at `/v1/traces`, plus the REST API and SSE stream.
 3. Configure your OpenTelemetry Collector:
    ```yaml
    exporters:
      otlphttp/cinema:
-       endpoint: "http://localhost:3001"
+       endpoint: "http://localhost:3000"
 
    service:
      pipelines:
@@ -53,4 +53,4 @@ Run the entire stack with a pre-instrumented demo microservices environment:
 ```bash
 docker compose up --build
 ```
-Open [http://localhost:3000](http://localhost:3000) to view live traffic!
+Run the web UI with `pnpm --filter @request-cinema/web dev` and open [http://localhost:5173](http://localhost:5173) to view live traffic.

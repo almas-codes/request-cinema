@@ -64,3 +64,13 @@ export function useSendTraceToServer() {
     if (firstTraceId) selectServerTrace(firstTraceId);
   };
 }
+
+/** Git log and blame for a source file, from `GET /api/history`. Disabled without a file. */
+export function useSpanHistory(file: string | undefined, line: number | undefined) {
+  return useQuery({
+    queryKey: ['history', file, line ?? null] as const,
+    queryFn: () => serverApi.getHistory(file ?? '', line),
+    enabled: file !== undefined,
+    retry: false,
+  });
+}
